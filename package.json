@@ -1,0 +1,37 @@
+{
+  "name": "glow-balance",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm typecheck && vite build && node scripts/build-worker.mjs",
+    "preview": "vite preview",
+    "test": "node --import ./scripts/leaderboard-types.mjs --test \"tests/*.test.mjs\"",
+    "test:browser": "node --import ./scripts/leaderboard-types.mjs --test --test-concurrency=1 \"tests/*.browser.mjs\"",
+    "test:integration": "node --import ./scripts/leaderboard-types.mjs --test tests/leaderboard.preview.mjs && node --import ./scripts/leaderboard-types.mjs --test tests/ranked-update.preview.mjs",
+    "icons": "node scripts/icons.mjs",
+    "test:seeds": "node scripts/verify-seeds.mjs"
+  },
+  "dependencies": {
+    "@chrisawad/leaderboard": "github:chrisawad/Queens#82aec5c8240d3872f0d31de8b3ae8fd65a8d23a9&path:/src/leaderboard",
+    "@fontsource-variable/fredoka": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "canvas-confetti": "^1.9.4",
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "axe-core": "4.14.1",
+    "playwright-core": "^1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.1.7"
+  }
+}

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readFile, readdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launch, click, waitBoard, stored } from './browser.mjs'
+
+test('Pages build loads at its project URL, offers ranked play and remembers the delay', async t => {
+  const base = new URL('https://chrisawad.github.io/Glow-Balance/')
+  const api = new URL(process.env.VITE_LEADERBOARD_API)
+  assert.equal(api.protocol,'https:')
+  assert.equal(api.hostname,'glow-balance-leaderboard.soft-fire-b77a.workers.dev')
+  const root = resolve('dist/client')
+  const files = (await readdir(root,{recursive:true})).map(name=>name.replaceAll('\\','/'))
+  assert.ok(files.every(path=>/^(assets[\\/]|assets$|icon|apple-touch-icon|maskable|manifest|index|version|sw\.js)/.test(path)))
+  const manifest = JSON.parse(await readFile(resolve(root,'manifest.webmanifest'),'utf8'))
+  assert.equal(new URL(manifest.id,base).href,base.href)
+  const ver=(await readFile(resolve(root,'version.txt'),'utf8')).trim()
+  assert.ok((await readFile(resolve(root,'sw.js'),'utf8')).includes(ver))
+  const browser=await launch()
+  t.after(()=>browser.close())
+  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'})
+  const errors=[]
+  let requested=false
+  // Fulfil requests locally. Never submit a score from the release check.
+  await ctx.route('**/*',route=>{
+    const r=route.request()
+    const u=new URL(r.url())
+    if (u.href===new URL('/available',api).href && r.method()==='POST') {
+      requested=true
+      return route.fulfill({headers:{'access-control-allow-origin':base.origin},json:{available:true}})
+    }
+    if (r.method()==='GET' && u.href.startsWith(base.href)) {
+      const name=u.pathname.slice(base.pathname.length)||'index.html'
+      if (files.includes(name)) return route.fulfill({path:resolve(root,name)})
+    }
+    errors.push(r.method()+' '+u.href)
+    return route.abort()
+  })
+  const p=await ctx.newPage()
+  p.on('pageerror',err=>errors.push(err.message))
+  p.setDefaultTimeout(10000)
+  await p.goto(base.href+'#from=games-dashboard')
+  assert.equal(await p.locator('meta[name=glow-balance-build]').getAttribute('content'),ver)
+  assert.deepEqual(errors,[])
+  await click(p,'Play Standard instead')
+  assert.ok(requested)
+  await waitBoard(p)
+  await click(p,'Settings')
+  assert.ok(await p.getByRole('radio',{name:'0.5 s',exact:true}).isChecked())
+  await p.getByRole('radio',{name:'1 s',exact:true}).check()
+  await click(p,'Done')
+  await p.reload()
+  await waitBoard(p)
+  assert.equal((await stored(p,'settings')).balanceDelayMs,1000)
+  await click(p,'Share')
+  assert.equal(await p.getByLabel('Game link').inputValue(),base.href)
+  assert.deepEqual(errors,[])
+})

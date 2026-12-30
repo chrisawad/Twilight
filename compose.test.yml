@@ -1,0 +1,9 @@
+# Use with -p glow-balance-qa. This test database lives only in memory.
+services:
+  app:
+    ports: !override
+      - "127.0.0.1:4193:80"
+  leaderboard:
+    volumes: !override
+      - type: tmpfs
+        target: /app/leaderboard/.cloudflare/state

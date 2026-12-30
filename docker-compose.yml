@@ -1,0 +1,34 @@
+name: glow-balance
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        VITE_LEADERBOARD_API: /api/leaderboard
+    ports:
+      - "${GLOW_BALANCE_PORT:-4192}:80"
+    depends_on:
+      leaderboard:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/version.txt"]
+      interval: 5s
+      timeout: 4s
+      retries: 8
+  leaderboard:
+    build:
+      context: .
+      target: leaderboard
+    volumes:
+      - scores:/app/leaderboard/.cloudflare/state
+    healthcheck:
+      # A new D1 store has no boards, so board_missing is healthy.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/boards/1').then(async r => process.exit(r.ok || (await r.json()).code === 'board_missing' ? 0 : 1))"]
+      interval: 5s
+      timeout: 5s
+      start_period: 25s
+      retries: 10
+volumes:
+  scores:
