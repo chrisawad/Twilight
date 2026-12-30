@@ -29,6 +29,9 @@ test('Pages build loads at its project URL, offers ranked play and remembers the
       requested=true
       return route.fulfill({headers:{'access-control-allow-origin':base.origin},json:{available:true}})
     }
+    if (r.method()==='GET' && u.origin===api.origin && u.pathname==='/boards/7' && !r.headers().authorization) {
+      return route.fulfill({headers:{'access-control-allow-origin':base.origin},json:{board:7,total:0,entries:[]}})
+    }
     if (r.method()==='GET' && u.href.startsWith(base.href)) {
       const name=u.pathname.slice(base.pathname.length)||'index.html'
       if (files.includes(name)) return route.fulfill({path:resolve(root,name)})
@@ -53,6 +56,12 @@ test('Pages build loads at its project URL, offers ranked play and remembers the
   await waitBoard(p)
   assert.equal((await stored(p,'settings')).balanceDelayMs,1000)
   await click(p,'Share')
-  assert.equal(await p.getByLabel('Game link').inputValue(),base.href)
+  const publicLink='https://glowbalance.chrisawad.com/'
+  assert.equal(await p.getByLabel('Game link').inputValue(),publicLink)
+  await click(p,'Close')
+  await p.goto(base.href+'#leaderboard=7')
+  await click(p,'Challenge')
+  assert.equal(await p.getByLabel('Challenge link').inputValue(),publicLink+'#leaderboard=7')
+  await p.locator('.challenge-qr').waitFor()
   assert.deepEqual(errors,[])
 })

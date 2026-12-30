@@ -5,13 +5,13 @@ import { balanceDelays, type Preferences } from '../game/storage'
 import type { usePlay } from '../game/usePlay'
 import { Icon, Piece } from './Art'
 import { Modal } from './Modal'
+import { gameLink } from '../shareLinks'
 
 type Play = ReturnType<typeof usePlay>
 type Install = ReturnType<typeof useInstallation>
 type Updates = ReturnType<typeof useGameUpdates>
-const link = new URL(import.meta.env.BASE_URL,location.origin).href
 
-export function ShareLink({ url = link, challenge = false }: { url?: string; challenge?: boolean }) {
+export function ShareLink({ url = gameLink, challenge = false }: { url?: string; challenge?: boolean }) {
   const [status,setStatus] = useState('')
   const input = useRef<HTMLInputElement>(null)
   async function copy() {

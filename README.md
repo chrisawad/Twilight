@@ -1,6 +1,6 @@
 # Glow Balance
 
-**[Play Glow Balance](https://chrisawad.github.io/Glow-Balance/)** · [Ultimate Games](https://games.chrisawad.com/)
+**[Play Glow Balance](https://glowbalance.chrisawad.com/)** · [Ultimate Games](https://games.chrisawad.com/)
 
 Use **Settings → Balance check delay** to choose Instant, 0.5 s, 1 s or 2 s. Each tap restarts the wait for warnings and line glows. Moves save immediately, and finishing stops your clock without waiting for the delay.
 

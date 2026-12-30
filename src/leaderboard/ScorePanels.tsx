@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { leaderboardLink, standingsPageSize, type HistoryCursor, type HistoryEntry, type HistoryQuery, type Standings } from '@chrisawad/leaderboard'
+import { challengeLink } from '../shareLinks'
+import { standingsPageSize, type HistoryCursor, type HistoryEntry, type HistoryQuery, type Standings } from '@chrisawad/leaderboard'
 import { baseUrl, leaderboard } from './client'
 import { errorText } from './useScores'
 import { formatTime } from '../game/session'
@@ -120,7 +121,7 @@ function Scores({ play, target }: {play: Play; target: StandingTarget}) {
     return ()=>controller.abort()
   }, [board,offset,retry,online,syncCount,source])
   if (play.panel === 'challenge') {
-    const url = leaderboardLink(board)
+    const url = challengeLink(board)
     return <Modal title="Challenge a friend" close={play.close} className="challenge">
       <p>Share the standings for board {board}.</p>
       <ChallengeQR url={url}/>

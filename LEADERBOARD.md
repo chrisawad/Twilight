@@ -38,7 +38,7 @@ The **cells** proof is a row-major array of 36 numbers. A sun is 1 and a moon is
 
 Public standings display names and times. The common client uses a browser-scoped identity from IndexedDB. The local D1 store keeps its digest, board identities, attempt times and accepted proofs. Clearing site data loses browser identity and personal history access. Browser identity, timing and validation cannot establish that a person solved the puzzle unaided.
 
-The top-bar **Share** button shares the clean game URL. **Challenge** shares the selected board’s public standings as a link or QR code. A localhost URL works only on that computer. Open the preview using its Wi-Fi address before sharing with another device on the same network.
+The top-bar **Share** button shares [Glow Balance](https://glowbalance.chrisawad.com/) on the public site. **Challenge** adds the leaderboard fragment for the selected board to the link and QR code. The redirect preserves that fragment and the dashboard launch marker. Local previews use their own address. A localhost URL works only on that computer. Open the preview using its Wi-Fi address before sharing with another device on the same network.
 
 ## Running integration tests
 
