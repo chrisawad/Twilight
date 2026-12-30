@@ -1,40 +1,44 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createWinCelebration } from './celebration'
+import { createWinAudio } from '../winAudio'
 import type { Preferences } from '../game/storage'
-
-// A single glassy bell effect with a short attack and a fading shimmer.
-function chime() {
-  if (typeof AudioContext === 'undefined') return
-  try {
-    const context = new AudioContext()
-    void context.resume().catch(() => {})
-    const now = context.currentTime
-    for (const [hz, level, duration] of [[744, .12, 1.1], [1491, .055, .75], [2164, .018, .48], [2996, .015, .25]]) {
-      const wave = context.createOscillator()
-      const envelope = context.createGain()
-      wave.frequency.value = hz
-      envelope.gain.setValueAtTime(.0001, now)
-      envelope.gain.exponentialRampToValueAtTime(level, now+.018)
-      envelope.gain.exponentialRampToValueAtTime(.0001, now+duration)
-      wave.connect(envelope).connect(context.destination)
-      wave.start(now)
-      wave.stop(now+duration)
-    }
-    const stop = () => { if (context.state !== 'closed') void context.close().catch(() => {}) }
-    const timeout = setTimeout(stop,1400)
-    return () => { clearTimeout(timeout); stop() }
-  } catch { return }
-}
 
 export function Celebration({ prefs }: { prefs: Preferences }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const show = prefs.confetti && !motion.matches
+  // Changing preferences in another tab must never start a second celebration.
+  const soundOnWin = useRef({ enabled: prefs.sound, voice: prefs.winVoice })
+  const show = prefs.confetti && !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Start Web Audio during the winning input, independently of animation settings.
+  useLayoutEffect(() => {
+    const sound = soundOnWin.current
+    if (!sound.enabled || typeof AudioContext === 'undefined') return
+    let context: AudioContext
+    try { context = new AudioContext() } catch { return }
+    const audio = createWinAudio()
+    let timeout: number | undefined
+    let stopped = false
+    function stop() {
+      if (stopped) return
+      stopped = true
+      window.clearTimeout(timeout)
+      audio.stop()
+      void context.close().catch(() => {})
+    }
+    // Let the cheer decode before starting the cleanup timer. Closing the
+    // results early also cancels a pending decode and any scheduled notes.
+    void audio.play(context, sound.voice).then(() => {
+      if (!stopped) timeout = window.setTimeout(stop, 3800)
+    }, stop)
+    return stop
+  }, [])
+
   useEffect(() => {
-    const effect = canvas.current ? createWinCelebration(canvas.current) : null
-    effect?.play()
-    const mute = prefs.sound ? chime() : undefined
-    return () => { effect?.stop(); mute?.() }
-  }, [prefs.sound])
+    if (!canvas.current) return
+    const effect = createWinCelebration(canvas.current)
+    effect.play()
+    return effect.stop
+  }, [show])
+
   return show ? <canvas className="fireworks" ref={canvas} aria-hidden="true"/> : null
 }

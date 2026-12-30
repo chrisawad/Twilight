@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import axe from 'axe-core'
-import { launch, button, click, waitBoard, dialog, savedGame, capture, monitor, solve, stored, prefix, assertResumed } from './browser.mjs'
+import { launch, button, click, waitBoard, dialog, savedGame, capture, monitor, solve, stored, prefix, assertResumed, watchWinAudio } from './browser.mjs'
 import { bundle, serve } from './site.mjs'
 import { generate } from '../src/game/generate.ts'
 import { trace } from '../src/game/deduce.ts'
@@ -152,7 +152,7 @@ test('touch, keyboard, lock safety, conflict feedback, undo, pause, hints and re
   await waitBoard(page)
   const restored=await savedGame(page)
   assertResumed(before,restored)
-  assert.deepEqual(await stored(page,'settings'),{balanceDelayMs:500,side:'right',conflicts:false,highlight:true,reverse:true,sound:false,confetti:false,first:true,theme:'night'})
+  assert.deepEqual(await stored(page,'settings'),{balanceDelayMs:500,side:'right',conflicts:false,highlight:true,reverse:true,sound:false,winVoice:true,confetti:false,first:true,theme:'night'})
   await click(page,'Reset')
   await click(page,'Reset puzzle')
   const cleared=await savedGame(page)
@@ -304,29 +304,32 @@ test('storage disabled, malformed save and Worker fallback do not prevent play',
   assert.ok(await button(p,'Undo').isEnabled())
 })
 
-test('win effects respect both switches and never replay on reload or result review', {timeout:45000},async t=>{
-  const p=await open(t,{viewport:{width:1280,height:800}},()=>{
-    window.effectStarts = 0
-    const original = AudioContext.prototype.createOscillator
-    AudioContext.prototype.createOscillator = function() {
-      window.effectStarts++
-      return original.call(this)
-    }
-  })
+test('an offline win plays the cheer then the full fanfare once and respects both switches', {timeout:45000},async t=>{
+  const p=await open(t,{viewport:{width:1280,height:800}},watchWinAudio)
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await p.context().setOffline(true)
+  await p.reload()
+  await waitBoard(p)
   await solve(p)
   await p.locator('canvas.fireworks').waitFor()
-  await p.waitForFunction(()=>window.effectStarts>0)
-  const count=await p.evaluate(()=>window.effectStarts)
+  await p.waitForFunction(()=>window.winAudio.horns.length>=8)
+  const {voices,horns}=await p.evaluate(()=>window.winAudio)
+  assert.equal(voices.length,1)
+  assert.ok(voices[0].duration>.7 && voices[0].duration<.85)
+  assert.equal(horns.length,8)
+  assert.ok(horns[0]>voices[0].at+voices[0].duration)
+  assert.ok(horns.at(-1)-horns[0]>1)
   await p.waitForTimeout(880)
   assert.ok(await p.locator('.fireworks').evaluate(c=>{
     const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data
     return data.some(v=>v>0)
   }))
   await capture(p,'win-effects')
+  await p.waitForFunction(()=>window.winAudio.ended===8 && window.winAudio.closed===1)
   await click(p,'Close')
   await click(p,/Solved! View results/)
   assert.equal(await p.locator('canvas.fireworks').count(),0)
-  assert.equal(await p.evaluate(()=>window.effectStarts),count)
+  assert.deepEqual(await p.evaluate(()=>window.winAudio),{voices,horns,ended:8,closed:1})
   await click(p,'Next puzzle')
   await p.getByRole('heading',{name:'Puzzle 2'}).waitFor()
   await click(p,'Settings')
@@ -338,10 +341,87 @@ test('win effects respect both switches and never replay on reload or result rev
   await solve(p)
   await p.locator('.victory').waitFor()
   assert.equal(await p.locator('.fireworks').count(),0)
-  assert.equal(await p.evaluate(()=>window.effectStarts),0)
+  const silent=()=>p.evaluate(()=>window.winAudio.voices.length+window.winAudio.horns.length)
+  assert.equal(await silent(),0)
   await p.reload()
   await waitBoard(p)
   assert.equal(await p.locator('.fireworks').count(),0)
   assert.equal((await savedGame(p)).finished,true)
-  assert.equal(await p.evaluate(()=>window.effectStarts),0)
+  assert.equal(await silent(),0)
+})
+
+test('voice defaults on for existing players and can be muted without losing the trumpets',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'},watchWinAudio)
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  const original=await savedGame(p)
+  // An existing player has saved preferences from before the voice control.
+  await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({sound:true,balanceDelayMs:1000})),prefix+'settings')
+  await p.reload()
+  await waitBoard(p)
+  await click(p,'Settings')
+  const voice=p.getByRole('switch',{name:'“You win!” voice'})
+  const sound=p.getByRole('switch',{name:'Win sound',exact:true})
+  assert.ok(await voice.isChecked())
+  assert.ok(await sound.isChecked())
+  await capture(p,'voice-settings-on')
+  await voice.uncheck()
+  assert.ok(await sound.isChecked())
+  await sound.uncheck()
+  assert.equal(await voice.isChecked(),false)
+  await sound.check()
+  assert.equal(await voice.isChecked(),false)
+  assert.ok(await p.getByRole('radio',{name:'1 s',exact:true}).isChecked())
+  await click(p,'Done')
+  assert.equal((await stored(p,'settings')).winVoice,false)
+  await p.context().setOffline(true)
+  await p.reload()
+  await waitBoard(p)
+  assert.equal((await savedGame(p)).id,original.id)
+  await click(p,'Settings')
+  assert.equal(await voice.isChecked(),false)
+  assert.ok(await sound.isChecked())
+  await capture(p,'voice-settings-off')
+  await click(p,'Done')
+  await solve(p)
+  await p.waitForFunction(()=>window.winAudio.ended===8)
+  const {voices,horns}=await p.evaluate(()=>window.winAudio)
+  assert.deepEqual(voices,[])
+  assert.equal(horns.length,8)
+  assert.equal(await p.locator('canvas.fireworks').count(),0)
+  await click(p,'Next puzzle')
+  await p.getByRole('heading',{name:'Puzzle 2'}).waitFor()
+  await click(p,'Settings')
+  await voice.check()
+  await click(p,'Done')
+  await solve(p)
+  await p.waitForFunction(()=>window.winAudio.voices.length===1 && window.winAudio.horns.length===16)
+})
+
+test('reduced motion keeps the fanfare, and a failed voice decode falls back to trumpets',async t=>{
+  const p=await open(t,{reducedMotion:'reduce',hasTouch:true},watchWinAudio)
+  await p.evaluate(()=>{AudioContext.prototype.decodeAudioData=async()=>{throw Error('Cannot decode')}})
+  await solve(p)
+  await p.waitForFunction(()=>window.winAudio.horns.length===8)
+  assert.equal(await p.evaluate(()=>window.winAudio.voices.length),0)
+  assert.equal(await p.locator('.fireworks').count(),0)
+  await click(p,'Close')
+  await p.waitForFunction(()=>window.winAudio.closed===1)
+})
+
+test('closing the result cancels a late voice decode and never starts a stray fanfare',async t=>{
+  const p=await open(t,{},watchWinAudio)
+  await p.evaluate(()=>{
+    const decode=AudioContext.prototype.decodeAudioData
+    AudioContext.prototype.decodeAudioData=async function(bytes) {
+      const buffer=await decode.call(this,bytes)
+      return new Promise(resolve=>{window.releaseVoice=()=>resolve(buffer)})
+    }
+  })
+  await solve(p)
+  await p.waitForFunction(()=>!!window.releaseVoice)
+  await click(p,'Close')
+  await p.waitForFunction(()=>window.winAudio.closed===1)
+  await p.evaluate(()=>window.releaseVoice())
+  await click(p,/Solved! View results/)
+  assert.deepEqual(await p.evaluate(()=>window.winAudio),{voices:[],horns:[],ended:0,closed:1})
 })

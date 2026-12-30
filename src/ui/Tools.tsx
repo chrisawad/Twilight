@@ -63,7 +63,7 @@ function Settings({ play, install, updates }: Props) {
   const { prefs, change, open, close } = play
   const options: [Flag,string][] = [
     ['conflicts','Show rule conflicts'],['highlight','Highlight row and column'],['reverse','Place moons first'],
-    ['first','Play leaderboard first'], ['sound','Win sound'],['confetti','Win confetti'],
+    ['first','Play leaderboard first'], ['confetti','Win confetti'],['sound','Win sound'],
   ]
   return <Modal title="Settings" close={close} className="settings">
     <div className="fields">
@@ -92,6 +92,13 @@ function Settings({ play, install, updates }: Props) {
     </fieldset>
     <div className="settings-switches">
       {options.map(([key,label])=><Toggle key={key} label={label} checked={prefs[key]} change={on=>change({[key]:on})}/>)}
+      <label className="toggle win-voice">
+        <span><span id="win-voice-label">“You win!” voice</span>
+          <small id="win-voice-help">{prefs.sound ? 'Turn off for trumpets only.' : 'Muted while Win sound is off.'}</small>
+        </span>
+        <input type="checkbox" role="switch" aria-labelledby="win-voice-label" aria-describedby="win-voice-help"
+          checked={prefs.winVoice} onChange={e=>change({winVoice:e.target.checked})}/>
+      </label>
     </div>
     <div className="settings-links">
       <button onClick={()=>open('help')}><Icon name="book"/>How to play</button>

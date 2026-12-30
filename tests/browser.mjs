@@ -71,3 +71,26 @@ export function monitor(page) {
   })
   return errors
 }
+
+// Observe real Web Audio playback without replacing the output or advancing a fake clock.
+export function watchWinAudio() {
+  const log=window.winAudio={voices:[],horns:[],ended:0,closed:0}
+  const source=AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start=function(...args) {
+    log.voices.push({at:args[0],duration:this.buffer.duration})
+    return source.apply(this,args)
+  }
+  const note=OscillatorNode.prototype.start
+  OscillatorNode.prototype.start=function(...args) {
+    if (this.type==='custom') {
+      log.horns.push(args[0])
+      this.addEventListener('ended',()=>log.ended++)
+    }
+    return note.apply(this,args)
+  }
+  const close=AudioContext.prototype.close
+  AudioContext.prototype.close=function() {
+    log.closed++
+    return close.call(this)
+  }
+}

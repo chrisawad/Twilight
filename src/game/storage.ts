@@ -27,6 +27,7 @@ export interface Preferences {
   highlight: boolean
   reverse: boolean
   sound: boolean
+  winVoice: boolean
   confetti: boolean
   first: boolean
   theme: 'night' | 'dawn'
@@ -38,7 +39,8 @@ export function preferences(): Preferences {
     balanceDelayMs: delay !== undefined && balanceDelays.includes(delay) ? delay : 500,
     side: stored.side === 'right' ? 'right' : 'left', conflicts: stored.conflicts !== false,
     highlight: stored.highlight === true, reverse: stored.reverse === true,
-    sound: stored.sound !== false, confetti: stored.confetti !== false, first: stored.first !== false,
+    sound: stored.sound !== false, winVoice: stored.winVoice !== false,
+    confetti: stored.confetti !== false, first: stored.first !== false,
     theme: stored.theme === 'dawn' ? 'dawn' : 'night',
   }
 }

@@ -21,7 +21,7 @@ Open [Glow Balance on this PC](http://localhost:4192/). Compose builds the web a
 - The preview starts with an empty leaderboard. Finish a Standard board to make it available in another browser profile. The publisher will not be asked to rank their own board.
 - On Wi-Fi, open this PC’s current LAN address on port 4192. Each origin has its own browser identity, game saves and settings. For install and offline features, use localhost on the host machine or a secure HTTPS origin.
 - **Install** appears when the game does not detect its own installed web app. Browser support varies. The install dialog includes device-specific instructions when a native prompt is unavailable.
-- **Settings** controls board side, Night or Dawn, conflict feedback, row and column highlighting, moon-first input, leaderboard preference, win sound and confetti. A reduced-motion preference suppresses the celebration animation.
+- **Settings** controls board side, Night or Dawn, conflict feedback, row and column highlighting, moon-first input, leaderboard preference, win sound and confetti. By default, a win plays the “You win!” cheer followed by the trumpet fanfare, even offline. Turn off **“You win!” voice** to hear just the trumpets. **Win sound** mutes both without changing the saved voice choice. Confetti is independent and respects reduced motion.
 - **Later** keeps a downloaded update pending. Reopen it from Settings. **Update now** saves and reloads. During live ranked play the Settings button shows an indicator so an update cannot interrupt the attempt.
 
 Use `docker compose stop` to pause the preview while keeping its local scores. Use `docker compose up -d --wait app` to start it again.

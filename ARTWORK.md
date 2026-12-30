@@ -1,5 +1,9 @@
 # Glow Balance artwork
 
+## Win audio
+
+The [voice clip](src/assets/you-win.wav) and [fanfare](src/winAudio.ts) come from [Glow Trail](https://github.com/chrisawad/Glow-Trail/tree/130835ad143e5c10585a0d38eba4e59d4b4c5028/src). The “You win!” cheer is the original synthetic voice from Arrow Cube. Playback uses the bundled audio and the browser’s Web Audio API, including offline.
+
 ## Twilight lake
 
 I used the built-in image generator to create the original scenery in `src/art/twilight.webp`. This is the complete generation prompt.

@@ -1,6 +1,6 @@
 # Local verification
 
-Checked on December 30, 2026 UTC with Node 24.24, Chromium 159 and Docker Desktop. The running two-container preview served release `8bbe8bdc123b0879` on port 4192. The separate headless test profiles and disposable port 4193 service were used for automated scoring.
+Checked on December 30, 2026 UTC with Node 24.24, Chromium 159 and Docker Desktop. The two-container preview runs on port 4192. The separate headless test profiles and disposable port 4193 service were used for automated scoring.
 
 ## Balance check delay and release
 
@@ -33,7 +33,7 @@ A separate test verified every inference from all legal completions of its visib
 | --- | --- |
 | App engine, saves, scoring and development-server privacy | 14 tests passed, plus 3 private example checks locally |
 | Isolated Worker and SQLite | 2 tests passed |
-| Browser and PWA | 10 tests passed |
+| Browser and PWA | 13 tests passed |
 | Pages build with simulated leaderboard | 1 test passed |
 | Disposable Docker integration | 2 end-to-end tests passed |
 | App type check, Vite production build, cf types, Worker type check and build | Passed |
@@ -43,7 +43,8 @@ A separate test verified every inference from all legal completions of its visib
 - Browser coverage included touch emulation, keyboard movement and marking, undo, pause, reset, restored preferences, background timing, storage failure, locked givens, hints, solved feedback, a rendered confetti canvas, win-sound controls and reduced motion. The automated accessibility scan covered the board, guide, interactive practice, settings, modes, share and victory.
 - Two real Vite releases were served in succession under the same scope. Deferring the update, playing further, then applying it from Settings preserved progress. Missing assets and a mismatched shell failed safely. Offline reload and new puzzles worked. A separate ranked update test preserved the attempt ID, seed, saved choices, board and ranked start through an outage.
 - The local Worker and separate profiles exercised the empty queue, automatic promotion, optional opening time, invalid proof rejection, lost start and finish responses, retry without duplicates, manual opt-out, history, public challenge, replay, hint disqualification and offline score sync. Ranked time included the offline interval before submission.
-- All 14 assets in the preview's offline list returned successfully. The shell, worker and version file agreed. Requests for both private PNGs, the test fixture and the Worker source were rejected by the preview.
+- The offline cache includes the shared win recording. A practice solve after an offline reload played the cheer once followed by the full trumpet fanfare. Tests also cover the trumpets-only preference, missing audio, muted wins, early dismissal, reopening results and a delayed ranked verification.
+- The preview's offline assets returned successfully. The shell, worker and version file agreed. Requests for both private PNGs, the test fixture and the Worker source were rejected by the preview.
 
 ## Limits
 

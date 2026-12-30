@@ -7,7 +7,7 @@ import { build } from 'vite'
 
 const types = {
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png',
-  '.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.webp':'image/webp','.txt':'text/plain'
+  '.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.webp':'image/webp','.wav':'audio/wav','.txt':'text/plain'
 }
 export const base = '/Glow-Balance/'
 export async function bundle(release, leaderboard = false) {

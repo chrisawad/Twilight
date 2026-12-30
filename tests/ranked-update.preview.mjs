@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bundle, serve } from './site.mjs'
-import { button, capture, click, dialog, launch, monitor, savedGame, solve, stored, waitBoard } from './browser.mjs'
+import { button, capture, click, dialog, launch, monitor, savedGame, solve, stored, waitBoard, watchWinAudio } from './browser.mjs'
 
 // Forward only the test releases' same-origin leaderboard requests to the
 // already-populated disposable Docker preview. Use a new browser identity.
@@ -25,6 +25,7 @@ test('a ranked attempt keeps its ID, board and clock across a real Worker update
   t.after(()=>browser.close())
   const p=await browser.newPage({viewport:{width:390,height:844}})
   const errors=monitor(p)
+  await p.addInitScript(watchWinAudio)
   let starts=0
   p.on('request',r=>{if(r.url().endsWith('/start')) starts++})
   await p.goto(url)
@@ -65,6 +66,9 @@ test('a ranked attempt keeps its ID, board and clock across a real Worker update
   await solve(p)
   await button(p,'Retry').waitFor()
   assert.ok(await button(p,'Retry').isDisabled())
+  await p.waitForFunction(()=>window.winAudio.horns.length===8)
+  const sounds=await p.evaluate(()=>window.winAudio)
+  assert.equal(sounds.voices.length,1)
   await p.waitForTimeout(1100)
   await p.context().setOffline(false)
   await p.getByText('Your ranked time is on the leaderboard.').waitFor()
@@ -74,6 +78,9 @@ test('a ranked attempt keeps its ID, board and clock across a real Worker update
   assert.ok(complete.officialMs > complete.elapsedMs + 800)
   assert.equal(starts,1)
   await p.waitForTimeout(350)
+  // Score verification updates the open results. It must not start the win again.
+  assert.deepEqual(await p.evaluate(()=>window.winAudio.voices),sounds.voices)
+  assert.deepEqual(await p.evaluate(()=>window.winAudio.horns),sounds.horns)
   await capture(p,'ranked-verified')
   await click(p,'Standings')
   await p.locator('tr.mine').waitFor()
