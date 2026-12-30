@@ -374,6 +374,20 @@ test('an offline win with voice enabled plays the cheer then the full fanfare on
     const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data
     return data.some(v=>v>0)
   }))
+  const layers=await p.locator('.fireworks').evaluate(canvas=>{
+    const atCenter=element=>{
+      const {x,y,width,height}=element.getBoundingClientRect()
+      return document.elementFromPoint(x+width/2,y+height/2)
+    }
+    const next=document.querySelector('.victory .primary')
+    const canAdvance=next.contains(atCenter(next))
+    // Include the transparent canvas in hit testing only while checking paint order.
+    canvas.style.pointerEvents='auto'
+    try {
+      return {canAdvance,aboveBoard:atCenter(document.querySelector('.frame.finished'))===canvas}
+    } finally { canvas.style.removeProperty('pointer-events') }
+  })
+  assert.deepEqual(layers,{canAdvance:true,aboveBoard:true})
   await capture(p,'win-effects')
   await p.waitForFunction(()=>window.winAudio.ended===8 && window.winAudio.closed===1)
   assert.equal(await dialog(p).count(),0)

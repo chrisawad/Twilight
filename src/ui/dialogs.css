@@ -49,7 +49,7 @@ fieldset legend {font-weight:780;color:#e2e1ff; margin-bottom:8px; padding:0;fon
 .settings-links button.available {border-color:var(--gold);color:#fff1b5}
 .update-dot{position:relative}
 .update-dot::after{content:"";position:absolute;top:0;right:0;width:10px;height:10px;background:var(--gold);box-shadow:0 0 0 2px #25234e;border-radius:50%}
-.fireworks {position:fixed;width:100%;height:100%;inset:0;z-index:-1;pointer-events:none}
+.fireworks {position:fixed;width:100%;height:100%;inset:0;z-index:3;pointer-events:none}
 .practice {background:#1c1b3b;border-radius:18px;padding:16px;border:1px solid #9897df6b}
 .practice h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
 .practice h3 small{font:800 .92rem Nunito,sans-serif;color:var(--lavender)}
