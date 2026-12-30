@@ -1,25 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { conflicts, position, symbol, type Cell } from '../game/board'
-import type { Step } from '../game/deduce'
+import { conflicts, position, symbol } from '../game/board'
 import type { Game } from '../game/session'
-import type { Preferences } from '../game/storage'
+import { WinActions, WinDetails, type Play } from '../leaderboard/GameModes'
 import { Board } from './Board'
 import { Guide, Tracker } from './Guide'
 import { Clock } from './Clock'
 import { Icon } from './Art'
 
 export type Panel = 'pause' | 'reset' | 'next' | 'hint' | 'install' | 'settings' | 'help' | 'share' |
-  'modes' | 'history' | 'standings' | 'challenge' | 'update' | 'win' | 'name'
-interface Props {
-  game: Game
-  prefs: Preferences
-  step?: Step
-  put: (index: number, value: Cell) => void
-  askHint: () => void
-  undo: () => void
-  open: (p: Panel) => void
-  message: string
-}
+  'modes' | 'history' | 'standings' | 'challenge' | 'update' | 'name'
+type Props = Play & { game: Game }
+
 // Delay only rule feedback. Taps, saves, hints and the winning move use live cells.
 function useCheckedCells(game: Game, delay: number) {
   const { cells, finished } = game
@@ -34,7 +25,8 @@ function useCheckedCells(game: Game, delay: number) {
   return immediate ? cells : checked
 }
 
-export function PlayScreen({game, prefs, step, put, askHint, undo, open, message}: Props) {
+export function PlayScreen(play: Props) {
+  const {game, prefs, step, put, askHint, undo, open, message} = play
   const checked = useCheckedCells(game, prefs.balanceDelayMs)
   // Corrections clear old warnings immediately. Unrelated warnings stay visible.
   const issues = prefs.conflicts ? conflicts(game.puzzle, checked)
@@ -57,19 +49,19 @@ export function PlayScreen({game, prefs, step, put, askHint, undo, open, message
         <Clock game={game} pause={() => open('pause')}/>
       </div>
       <Board game={game} checked={checked} onMove={put} issues={issues} step={step} highlight={prefs.highlight} reverse={prefs.reverse}/>
-      <div className="actions">
-        {finished ? <button className="solved" onClick={() => open('win')}><Icon name="check"/>Solved! View results</button> : <>
+      {finished ? <WinActions play={play} game={game}/> : <>
+        <div className="actions">
           <button disabled={!game.moves.length} onClick={undo}><Icon name="undo"/>Undo</button>
           <button disabled={!game.moves.length} onClick={() => open('reset')}><Icon name="reset"/>Reset</button>
           <button className="hint" onClick={askHint}><Icon name="hint"/>Hint</button>
-        </>}
-        <button className="primary" onClick={() => open('next')}>{replay ? 'Return' : finished ? 'Next puzzle' : ranked ? 'Switch mode' : 'New puzzle'}<Icon name="next"/></button>
-      </div>
-      <div role="status" className="feedback">
-        {step ? null : issues.length ? <span className="problem"><Icon name="warning"/>{issues[0].message}</span> :
-          !finished && checked === game.cells && !checked.includes(0) ? <span className="problem"><Icon name="warning"/>The grid is full. Check the rules or try a hint.</span> : message ||
-          (!finished && <span className="tap-help">Tap a tile to cycle <span className="cycle"><span>{prefs.reverse ? 'Moon' : 'Sun'}</span> → <span>{prefs.reverse ? 'Sun' : 'Moon'}</span> → Empty</span></span>)}
-      </div>
+          <button className="primary" onClick={() => open('next')}>{replay ? 'Return' : ranked ? 'Switch mode' : 'New puzzle'}<Icon name="next"/></button>
+        </div>
+        <div role="status" className="feedback">
+          {step ? null : issues.length ? <span className="problem"><Icon name="warning"/>{issues[0].message}</span> :
+            checked === game.cells && !checked.includes(0) ? <span className="problem"><Icon name="warning"/>The grid is full. Check the rules or try a hint.</span> : message ||
+            <span className="tap-help">Tap a tile to cycle <span className="cycle"><span>{prefs.reverse ? 'Moon' : 'Sun'}</span> → <span>{prefs.reverse ? 'Sun' : 'Moon'}</span> → Empty</span></span>}
+        </div>
+      </>}
     </section>
     <aside>
       {step && <div ref={tip} className="tip" role="status">
@@ -78,11 +70,11 @@ export function PlayScreen({game, prefs, step, put, askHint, undo, open, message
         <button aria-label="Dismiss hint" onClick={askHint}><Icon name="close"/></button>
       </div>}
       <Tracker cells={game.cells}/>
-      <section className="glass guide-panel">
+      {finished ? <WinDetails play={play} game={game}/> : <section className="glass guide-panel">
         <div className="section-title"><Icon name="book"/><h2>How to play</h2></div>
         <Guide/>
         <button className="more" onClick={() => open('help')}>Full rules &amp; controls<Icon name="next"/></button>
-      </section>
+      </section>}
     </aside>
   </main>
 }

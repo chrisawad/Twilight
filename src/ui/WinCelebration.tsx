@@ -25,8 +25,8 @@ export function Celebration({ prefs }: { prefs: Preferences }) {
       audio.stop()
       void context.close().catch(() => {})
     }
-    // Let the cheer decode before starting the cleanup timer. Closing the
-    // results early also cancels a pending decode and any scheduled notes.
+    // Let the cheer decode before starting the cleanup timer. Leaving the
+    // finished board cancels a pending decode and any scheduled notes.
     void audio.play(context, sound.voice).then(() => {
       if (!stopped) timeout = window.setTimeout(stop, 3800)
     }, stop)

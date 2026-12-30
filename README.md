@@ -2,7 +2,9 @@
 
 **[Play Glow Balance](https://glowbalance.chrisawad.com/)** · [Ultimate Games](https://games.chrisawad.com/)
 
-Use **Settings → Balance check delay** to choose Instant, 0.5 s, 1 s or 2 s. Each tap restarts the wait for warnings and line glows. Moves save immediately, and finishing stops your clock without waiting for the delay.
+By default, the game waits one second after the last tap to show warnings and line glows. Choose Instant, 0.5 s, 1 s or 2 s under **Settings → Balance check delay**. Moves save immediately.
+
+The last correct move stops the clock and leaves the solved board in place. The win message and **Next puzzle** replace the move controls. Scoring runs in the background. Choose **Standings** to see how you did, or **Set the opening time** to add a public name for your first eligible solve.
 
 An original six-by-six sun and moon logic game for Ultimate Games. It uses React, TypeScript, Vite and pnpm. The board generator runs locally, including offline. The UI has its own celestial artwork, two board palettes, practice problems, explanatory hints, and the collection’s win celebration.
 
@@ -21,8 +23,8 @@ Open [Glow Balance on this PC](http://localhost:4192/). Compose builds the web a
 - The preview starts with an empty leaderboard. Finish a Standard board to make it available in another browser profile. The publisher will not be asked to rank their own board.
 - On Wi-Fi, open this PC’s current LAN address on port 4192. Each origin has its own browser identity, game saves and settings. For install and offline features, use localhost on the host machine or a secure HTTPS origin.
 - **Install** appears when the game does not detect its own installed web app. Browser support varies. The install dialog includes device-specific instructions when a native prompt is unavailable.
-- **Settings** controls board side, Night or Dawn, conflict feedback, row and column highlighting, moon-first input, leaderboard preference, win sound and confetti. By default, a win plays the “You win!” cheer followed by the trumpet fanfare, even offline. Turn off **“You win!” voice** to hear just the trumpets. **Win sound** mutes both without changing the saved voice choice. Confetti is independent and respects reduced motion.
-- **Later** keeps a downloaded update pending. Reopen it from Settings. **Update now** saves and reloads. During live ranked play the Settings button shows an indicator so an update cannot interrupt the attempt.
+- **Settings** controls board side, Night or Dawn, conflict feedback, row and column highlighting, moon-first input, leaderboard preference, win sound and confetti. By default, a win plays the trumpet fanfare, even offline. Turn on **“You win!” voice** to add the spoken cheer before the trumpets. Turning off **Win sound** mutes both while keeping your voice preference. Confetti is independent and respects reduced motion.
+- **Later** keeps a downloaded update pending. Reopen it from Settings. **Update now** saves and reloads. During ranked play and while viewing a solved board, an indicator on Settings lets you open the update prompt when you’re ready.
 
 Use `docker compose stop` to pause the preview while keeping its local scores. Use `docker compose up -d --wait app` to start it again.
 

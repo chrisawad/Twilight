@@ -23,7 +23,7 @@ A win requires all 36 entries, the original givens, all edge relations, balanced
 
 The default cycle starts with a sun. **Place moons first** reverses it. Undo keeps up to 250 edits. Reset clears all editable tiles and undo history while preserving the timer and any previous hint use.
 
-**Balance check delay** in Settings controls when rule warnings and completed lines light up. Choose Instant, 0.5 seconds (the default), 1 second, or 2 seconds. Each move restarts the delay. Your choice, save, timer and final solve take effect immediately.
+**Balance check delay** in Settings controls when rule warnings and completed lines light up. Choose Instant, 0.5 seconds, 1 second (the default), or 2 seconds. Each move restarts the delay. Your choice, save, timer and final solve take effect immediately.
 
 ## A deduction, one tile at a time
 

@@ -4,9 +4,9 @@ Checked on December 30, 2026 UTC with Node 24.24, Chromium 159 and Docker Deskto
 
 ## Balance check delay and release
 
-Settings supports Instant, 0.5 s (default), 1 s and 2 s. Tests use a controlled browser clock to check that a second tap resets the wait, warnings never flash when switching to the correct symbol, and line glows wait for the final choice. They also check immediate correction, persistence, invalid saved settings, and an undelayed final move with the two-second option.
+Settings supports Instant, 0.5 s, 1 s (default) and 2 s. Tests use a controlled browser clock to check that a second tap resets the wait, warnings never flash when switching to the correct symbol, and line glows wait for the final choice. They also check immediate correction, persistence, invalid saved settings, and an undelayed final move with the two-second option.
 
-The release test serves the actual Pages artifact at the project URL inside an isolated browser. It checks path and manifest identity, the build revision, the ranked invitation with a simulated response, the saved one-second preference, and the clean Share URL.
+The release test serves the actual Pages artifact at the project URL inside an isolated browser. It checks path and manifest identity, the build revision, the ranked invitation with a simulated response, the one-second and trumpets-only defaults, saved half-second and voice overrides, and the clean Share URL.
 
 ## Puzzle quality
 
@@ -33,7 +33,7 @@ A separate test verified every inference from all legal completions of its visib
 | --- | --- |
 | App engine, saves, scoring and development-server privacy | 14 tests passed, plus 3 private example checks locally |
 | Isolated Worker and SQLite | 2 tests passed |
-| Browser and PWA | 13 tests passed |
+| Browser and PWA | 14 tests passed |
 | Pages build with simulated leaderboard | 1 test passed |
 | Disposable Docker integration | 2 end-to-end tests passed |
 | App type check, Vite production build, cf types, Worker type check and build | Passed |
@@ -43,7 +43,8 @@ A separate test verified every inference from all legal completions of its visib
 - Browser coverage included touch emulation, keyboard movement and marking, undo, pause, reset, restored preferences, background timing, storage failure, locked givens, hints, solved feedback, a rendered confetti canvas, win-sound controls and reduced motion. The automated accessibility scan covered the board, guide, interactive practice, settings, modes, share and victory.
 - Two real Vite releases were served in succession under the same scope. Deferring the update, playing further, then applying it from Settings preserved progress. Missing assets and a mismatched shell failed safely. Offline reload and new puzzles worked. A separate ranked update test preserved the attempt ID, seed, saved choices, board and ranked start through an outage.
 - The local Worker and separate profiles exercised the empty queue, automatic promotion, optional opening time, invalid proof rejection, lost start and finish responses, retry without duplicates, manual opt-out, history, public challenge, replay, hint disqualification and offline score sync. Ranked time included the offline interval before submission.
-- The offline cache includes the shared win recording. A practice solve after an offline reload played the cheer once followed by the full trumpet fanfare. Tests also cover the trumpets-only preference, missing audio, muted wins, early dismissal, reopening results and a delayed ranked verification.
+- A fresh profile plays the trumpet fanfare without speech. With the voice enabled, a solve after an offline reload played the cached cheer once before the fanfare. Tests also cover missing audio, muted wins, leaving during playback, reloading completed games and delayed ranked verification.
+- The final move keeps keyboard focus on the last tile and leaves all 36 cells visible and locked. A browser test compares the grid position and size before and after the win at 13 viewport sizes. Standings are opened on request.
 - The preview's offline assets returned successfully. The shell, worker and version file agreed. Requests for both private PNGs, the test fixture and the Worker source were rejected by the preview.
 
 ## Limits

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { baseUrl, leaderboard, scoring } from './client'
 import type { usePlay } from '../game/usePlay'
-import { formatTime, type Game } from '../game/session'
-import { Emblem, Icon } from '../ui/Art'
-import { Celebration } from '../ui/WinCelebration'
+import type { Game } from '../game/session'
+import { shouldScore } from './useScores'
+import { Icon } from '../ui/Art'
 import { Modal } from '../ui/Modal'
 import { Toggle } from '../ui/Tools'
 import { pendingTicket } from './queue'
@@ -11,14 +11,15 @@ import { pendingTicket } from './queue'
 export type Play = ReturnType<typeof usePlay>
 
 function NameForm({ post, submit, busy = false }: { post: (name: string)=>void; submit: string; busy?: boolean }) {
+  const hint = useId()
   const [name,setName] = useState(()=>leaderboard.savedName() || pendingTicket()?.name || '')
   const valid = !!name.trim() && !/[\p{Cc}\p{Cf}]/u.test(name)
   return <form className="name-form" onSubmit={event=>{event.preventDefault();if (valid && !busy) post(name.trim())}}>
     <label>Public name
       <input autoComplete="nickname" required maxLength={24} value={name} placeholder="Your name"
-        aria-describedby="name-hint" onChange={e=>setName(e.target.value)}/>
+        aria-describedby={hint} onChange={e=>setName(e.target.value)}/>
     </label>
-    <p id="name-hint">Shown with your times and remembered in this browser.</p>
+    <p id={hint}>Shown with your times and remembered in this browser.</p>
     <button disabled={busy || !valid} className="primary full" type="submit">{busy ? 'Posting…' : submit}</button>
   </form>
 }
@@ -89,37 +90,47 @@ function scoreNote(game: Game) {
   return ''
 }
 
-export function Win({ play, game }: { play: Play; game: Game }) {
-  const { scores, next, close, prefs, celebrate } = play
+type WinProps = { play: Play; game: Game }
+
+function offerOpening({play, game}: WinProps) {
+  return !!baseUrl && !!game.promoted && !game.dismissedPromotion && play.scores.online &&
+    !leaderboard.savedName() && scoring.scoreStatus(game,!!game.replay,leaderboard.savedName).canPostOpening
+}
+
+export function WinActions({ play, game }: WinProps) {
   const board = game.ranked?.board ?? game.promoted
-  const score = scoring.scoreStatus(game,!!game.replay,leaderboard.savedName)
-  const offer = !!baseUrl && !game.dismissedPromotion && score.canPostOpening &&
-    !leaderboard.savedName() && scores.online && !!game.promoted
+  function advance() {
+    if (offerOpening({play,game})) play.scores.dismiss()
+    play.next()
+  }
+  return <div className="actions victory">
+    <div className="win-title"><Icon name="check"/>Perfect balance!</div>
+    {/* Reserve this spot while promotion is in flight so Next puzzle never moves under a tap. */}
+    {(!!board || shouldScore(game)) && <button disabled={!board} onClick={()=>{
+      if (board) play.showStandings({board,seed:game.seed,source:'win'})
+    }}><Icon name="trophy"/>Standings</button>}
+    <button className="primary" disabled={play.checking} onClick={advance}>
+      {game.replay ? 'Return to game' : 'Next puzzle'}<Icon name="next"/>
+    </button>
+  </div>
+}
+
+export function WinDetails({ play, game }: WinProps) {
+  const { scores } = play
+  const offer = offerOpening({play,game})
   const note = scoreNote(game)
-  return <Modal title="Perfect balance!" close={close} className="victory">
-    {celebrate && <Celebration prefs={prefs}/>}
-    <div className="win-art"><Emblem/></div>
-    <div className="result-line"><span>{game.replay ? 'Practice' : game.ranked ? 'Board ' + board : 'Puzzle ' + game.number}</span>
-      <strong><Icon name="clock"/>{formatTime(game.officialMs ?? game.elapsedMs,true)}</strong>
-    </div>
-    {note && <p className="win-copy">{note}</p>}
+  if (!offer && !note && !scores.busy && !scores.error) return null
+  return <div className="glass win-details">
     <div role="status">
+      {note && <p>{note}</p>}
       {scores.busy && <p>{game.ranked ? 'Verifying your time…' : 'Adding this puzzle to the leaderboard…'}</p>}
       {scores.error && <div className="score-failure">
         <p>{scores.error}</p><button onClick={()=>scores.post()} disabled={!scores.online}>Retry</button>
       </div>}
     </div>
-    {offer && <div className="opening">
-      <h3>Set the opening time</h3>
-      <p>You solved it without hints. Add your time for others to beat, or go straight to the next puzzle.</p>
+    {offer && <details className="opening">
+      <summary><Icon name="trophy"/>Set the opening time<Icon name="down"/></summary>
       <NameForm submit="Post opening time" busy={scores.busy} post={scores.post}/>
-    </div>}
-    <div className="choices result-actions">
-      {!!board && <button onClick={()=>play.showStandings({board,seed:game.seed,source:'win'})}><Icon name="trophy"/>Standings</button>}
-      <button className={offer ? '' : 'primary'} onClick={()=>{
-        if (offer) scores.dismiss()
-        next()
-      }}>{game.replay ? 'Return to game' : 'Next puzzle'}<Icon name="next"/></button>
-    </div>
-  </Modal>
+    </details>}
+  </div>
 }

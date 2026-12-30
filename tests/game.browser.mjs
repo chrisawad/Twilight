@@ -35,32 +35,34 @@ test('balance check waits for the last tap, clears corrections and supports inst
   for (let i=rowStart; i<rowStart+6; i++) {
     if (i!==index && !puzzle.givens[i]) await tile(i).press(answer[i]===1?'s':'m')
   }
-  await clock.runFor(510)
+  await clock.runFor(1010)
   await tile(index).tap()
   assert.equal(await tile(index).getAttribute('data-value'),'1')
   assert.equal((await savedGame(p)).cells[index],1)
-  await clock.runFor(420)
+  await clock.runFor(820)
   assert.equal(await issues.count(),0)
   await tile(index).tap()
   assert.equal(await tile(index).getAttribute('data-value'),'2')
-  await clock.runFor(420)
+  await clock.runFor(999)
   assert.equal(await issues.count(),0)
   assert.equal(await p.locator('.line-glow').count(),0)
-  await clock.runFor(100)
+  await clock.runFor(1)
   await tile(index).locator('.line-glow').waitFor()
   assert.equal(await issues.count(),0)
 
   await tile(index).press('s')
-  await clock.runFor(450)
+  await clock.runFor(999)
   assert.equal(await issues.count(),0)
-  await clock.runFor(60)
+  await clock.runFor(1)
   await tile(index).and(p.locator('.error')).waitFor()
   assert.match(await tile(index).getAttribute('aria-label'),/conflict/)
   await tile(index).press('m')
   assert.equal(await issues.count(),0)
   await clock.resume()
   await click(p,'Settings')
-  assert.ok(await p.getByRole('radio',{name:'0.5 s',exact:true}).isChecked())
+  assert.ok(await p.getByRole('radio',{name:'1 s',exact:true}).isChecked())
+  assert.ok(await p.getByRole('switch',{name:'Win sound',exact:true}).isChecked())
+  assert.equal(await p.getByRole('switch',{name:'“You win!” voice'}).isChecked(),false)
   await capture(p,'delay-phone')
   await p.getByRole('radio',{name:'Instant'}).check()
   await click(p,'Done')
@@ -77,7 +79,7 @@ test('a long balance delay persists and never delays a win or penalizes the time
       localStorage.setItem('glow-balance.v1.settings',JSON.stringify({theme:'dawn',balanceDelayMs:-1}))
   })
   await click(p,'Settings')
-  assert.ok(await p.getByRole('radio',{name:'0.5 s',exact:true}).isChecked())
+  assert.ok(await p.getByRole('radio',{name:'1 s',exact:true}).isChecked())
   assert.ok(await p.getByRole('radio',{name:'Dawn'}).isChecked())
   await p.getByRole('radio',{name:'2 s',exact:true}).check()
   await click(p,'Done')
@@ -152,7 +154,7 @@ test('touch, keyboard, lock safety, conflict feedback, undo, pause, hints and re
   await waitBoard(page)
   const restored=await savedGame(page)
   assertResumed(before,restored)
-  assert.deepEqual(await stored(page,'settings'),{balanceDelayMs:500,side:'right',conflicts:false,highlight:true,reverse:true,sound:false,winVoice:true,confetti:false,first:true,theme:'night'})
+  assert.deepEqual(await stored(page,'settings'),{balanceDelayMs:1000,side:'right',conflicts:false,highlight:true,reverse:true,sound:false,winVoice:false,confetti:false,first:true,theme:'night'})
   await click(page,'Reset')
   await click(page,'Reset puzzle')
   const cleared=await savedGame(page)
@@ -190,7 +192,7 @@ async function layout(page) {
     const {innerWidth:w,innerHeight:h}=window
     const problem=[]
     if (document.documentElement.scrollWidth>w) problem.push('wide '+document.documentElement.scrollWidth)
-    const nodes=[...document.querySelectorAll('.bar button,.brand,.actions button,.board-head button,.frame,.board-head h2')]
+    const nodes=[...document.querySelectorAll('.bar button,.brand,.actions button,.board-head button,.frame,.board-head h2,.solved-time,.win-title')]
       .filter(e=>getComputedStyle(e).display!=='none')
     for (let i=0;i<nodes.length;i++) {
       const e=nodes[i], r=e.getBoundingClientRect(), name=e.getAttribute('aria-label')||e.innerText||e.className
@@ -246,6 +248,47 @@ test('controls and square grid fit small phones, tablets, desktop and short land
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width)
   }
   assert.deepEqual(problems,{})
+})
+
+test('the final move keeps the grid still and readable until the player advances', {timeout:60000}, async t=>{
+  const p=await open(t,{reducedMotion:'reduce'},watchWinAudio)
+  const proof=await solve(p,{skip:1})
+  const {index,mark}=proof.steps.at(-1)
+  const last=p.locator('[data-index="'+index+'"]')
+  const sizes=[[320,568],[360,640],[390,844],[412,915],[768,1024],[480,320],[568,320],[712,372],[844,390],[1024,600],[1024,768],[1366,768],[1440,900]]
+  async function grid([width,height]) {
+    await p.setViewportSize({width,height})
+    await p.evaluate(()=>window.scrollTo(0,0))
+    return p.locator('.frame').boundingBox()
+  }
+  const before=[]
+  for (const size of sizes) before.push(await grid(size))
+  await last.press(mark===1?'s':'m')
+  await p.locator('.frame.finished').waitFor()
+  assert.equal(await dialog(p).count(),0)
+  assert.equal(await last.evaluate(e=>e===document.activeElement),true)
+  assert.equal(await p.locator('.cell[aria-disabled=true]').count(),36)
+  assert.match(await p.locator('#keyboard-help').textContent(),/Perfect balance! Solved in/)
+  assert.match(await p.locator('.clock').textContent(),/^\d+:\d\d\.\d{3}$/)
+  const win=await savedGame(p)
+  await last.press('Delete')
+  await p.keyboard.press('Control+z')
+  assert.deepEqual(await savedGame(p),win)
+  for (const [i,size] of sizes.entries()) {
+    assert.deepEqual(await grid(size),before[i],'Grid moved at '+size.join('x'))
+    assert.deepEqual((await layout(p)).problem,[],size.join('x'))
+  }
+  await p.waitForFunction(()=>window.winAudio.ended===8)
+  assert.equal(await p.evaluate(()=>window.winAudio.voices.length),0)
+  assert.equal(await dialog(p).count(),0)
+  await p.reload()
+  await waitBoard(p)
+  assert.deepEqual(await savedGame(p),win)
+  assert.equal(await p.evaluate(()=>window.winAudio.horns.length),0)
+  assert.equal(await dialog(p).count(),0)
+  await click(p,'Next puzzle')
+  await p.getByRole('heading',{name:'Puzzle 2'}).waitFor()
+  assert.equal(await p.locator('.victory').count(),0)
 })
 
 test('accessibility scan of play, help, settings, controls and a win with reduced motion', {timeout:90000},async t=>{
@@ -304,8 +347,15 @@ test('storage disabled, malformed save and Worker fallback do not prevent play',
   assert.ok(await button(p,'Undo').isEnabled())
 })
 
-test('an offline win plays the cheer then the full fanfare once and respects both switches', {timeout:45000},async t=>{
+async function enableVoice(page) {
+  await click(page,'Settings')
+  await page.getByRole('switch',{name:'“You win!” voice'}).check()
+  await click(page,'Done')
+}
+
+test('an offline win with voice enabled plays the cheer then the full fanfare once and respects both switches', {timeout:45000},async t=>{
   const p=await open(t,{viewport:{width:1280,height:800}},watchWinAudio)
+  await enableVoice(p)
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
   await p.context().setOffline(true)
   await p.reload()
@@ -326,8 +376,9 @@ test('an offline win plays the cheer then the full fanfare once and respects bot
   }))
   await capture(p,'win-effects')
   await p.waitForFunction(()=>window.winAudio.ended===8 && window.winAudio.closed===1)
-  await click(p,'Close')
-  await click(p,/Solved! View results/)
+  assert.equal(await dialog(p).count(),0)
+  await click(p,'Settings')
+  await click(p,'Done')
   assert.equal(await p.locator('canvas.fireworks').count(),0)
   assert.deepEqual(await p.evaluate(()=>window.winAudio),{voices,horns,ended:8,closed:1})
   await click(p,'Next puzzle')
@@ -350,7 +401,7 @@ test('an offline win plays the cheer then the full fanfare once and respects bot
   assert.equal(await silent(),0)
 })
 
-test('voice defaults on for existing players and can be muted without losing the trumpets',async t=>{
+test('players with no saved voice choice hear trumpets only and can opt into the cheer',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'},watchWinAudio)
   await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
   const original=await savedGame(p)
@@ -361,10 +412,7 @@ test('voice defaults on for existing players and can be muted without losing the
   await click(p,'Settings')
   const voice=p.getByRole('switch',{name:'“You win!” voice'})
   const sound=p.getByRole('switch',{name:'Win sound',exact:true})
-  assert.ok(await voice.isChecked())
-  assert.ok(await sound.isChecked())
-  await capture(p,'voice-settings-on')
-  await voice.uncheck()
+  assert.equal(await voice.isChecked(),false)
   assert.ok(await sound.isChecked())
   await sound.uncheck()
   assert.equal(await voice.isChecked(),false)
@@ -392,6 +440,7 @@ test('voice defaults on for existing players and can be muted without losing the
   await p.getByRole('heading',{name:'Puzzle 2'}).waitFor()
   await click(p,'Settings')
   await voice.check()
+  await capture(p,'voice-settings-on')
   await click(p,'Done')
   await solve(p)
   await p.waitForFunction(()=>window.winAudio.voices.length===1 && window.winAudio.horns.length===16)
@@ -399,17 +448,19 @@ test('voice defaults on for existing players and can be muted without losing the
 
 test('reduced motion keeps the fanfare, and a failed voice decode falls back to trumpets',async t=>{
   const p=await open(t,{reducedMotion:'reduce',hasTouch:true},watchWinAudio)
+  await enableVoice(p)
   await p.evaluate(()=>{AudioContext.prototype.decodeAudioData=async()=>{throw Error('Cannot decode')}})
   await solve(p)
   await p.waitForFunction(()=>window.winAudio.horns.length===8)
   assert.equal(await p.evaluate(()=>window.winAudio.voices.length),0)
   assert.equal(await p.locator('.fireworks').count(),0)
-  await click(p,'Close')
+  await click(p,'Next puzzle')
   await p.waitForFunction(()=>window.winAudio.closed===1)
 })
 
-test('closing the result cancels a late voice decode and never starts a stray fanfare',async t=>{
+test('leaving the solved board cancels a late voice decode and never starts a stray fanfare',async t=>{
   const p=await open(t,{},watchWinAudio)
+  await enableVoice(p)
   await p.evaluate(()=>{
     const decode=AudioContext.prototype.decodeAudioData
     AudioContext.prototype.decodeAudioData=async function(bytes) {
@@ -419,9 +470,9 @@ test('closing the result cancels a late voice decode and never starts a stray fa
   })
   await solve(p)
   await p.waitForFunction(()=>!!window.releaseVoice)
-  await click(p,'Close')
+  await click(p,'Settings')
   await p.waitForFunction(()=>window.winAudio.closed===1)
   await p.evaluate(()=>window.releaseVoice())
-  await click(p,/Solved! View results/)
+  await click(p,'Done')
   assert.deepEqual(await p.evaluate(()=>window.winAudio),{voices:[],horns:[],ended:0,closed:1})
 })

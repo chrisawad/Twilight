@@ -40,6 +40,14 @@
   .counts{font-size:.9rem}
   .counts>span{gap:3px}
 }
+@media(orientation:portrait) and (max-width:390px) and (max-height:700px) {
+  .actions.victory {margin-top:10px;row-gap:5px}
+  .victory button {min-height:42px;flex-direction:row;gap:6px}
+  .win-title {min-height:28px}
+  .win-details {padding:4px 10px;font-size:.86rem;line-height:1.25}
+  .win-details .score-failure {display:flex;align-items:center;gap:8px}
+  .score-failure button {padding:0 10px;min-height:36px;margin-top:0;font-size:.84rem}
+}
 /* Rotate the whole play area. The grid gets the full height and the tools
    stay within thumb reach even on short landscape phones. */
 @media(orientation:landscape) and (min-width:480px) and (max-height:690px) {
@@ -75,7 +83,12 @@
   .clock .i-pause {width:12px}
   .actions {grid-area:actions;grid-template-columns:1fr 1fr;gap:12px 10px;margin:0}
   .actions button {min-height:46px;font-size:1rem}
-  .actions .solved {grid-column:auto;white-space:normal}
+  .win-details {grid-area:note;padding:0;border:0;box-shadow:none;background:none;backdrop-filter:none;text-shadow:0 1px 4px #0e103f;font-size:.9rem;line-height:1.25}
+  .win-details summary {min-height:35px}
+  .win-title {font-size:1.32rem}
+  .app:has(.opening[open]) .tracker {display:none}
+  .opening .name-form {padding-top:6px;margin-top:4px}
+  .opening .name-form .full {margin-top:7px}
   .feedback {grid-area:note;font-size:.92rem;min-height:25px;margin:0;line-height:1.26}
   .tip{padding:9px;gap:5px;flex-wrap:wrap;width:100%;justify-content:flex-end}
   .tip>div{flex-basis:100%}
@@ -87,6 +100,13 @@
   .tracker .section-title,.tracker .track {display:none}
   .counts>span {gap:6px}
   .app:has(.tip) .tracker{display:none}
+  .app:has(.opening[open]) .victory,.app:has(.opening[open]) .brand {display:none}
+  .win-details:has(.opening[open]) {grid-row:3/-1}
+  .score-failure {display:flex;align-items:center;gap:8px}
+  .score-failure button {padding:0 10px;min-height:36px;margin-top:0;font-size:.84rem}
+  .app:has(.score-failure) .tracker {display:none}
+  .opening input:not([type=radio],[type=checkbox]),.opening button {min-height:37px}
+  .opening .name-form p {font-size:.8rem;margin-top:4px}
   .app:has(.tip) {row-gap:5px}
   .tip {font-size:.85rem}
   .actions button{min-height:42px}
@@ -98,7 +118,7 @@
   .feedback {font-size:.86rem}
   .clue {width:6.5%}
 }
-@media(orientation:landscape) and (min-width:480px) and (max-width:710px) and (max-height:690px) {
+@media(orientation:landscape) and (min-width:480px) and (max-width:760px) and (max-height:690px) {
   .bar nav {gap:4px}
   .bar button,.bar button.circle {min-height:34px}
   .bar button.circle {width:34px;border-radius:11px}
@@ -109,7 +129,10 @@
   .mode,.clock {min-height:32px;font-size:.8rem;padding-inline:7px;gap:3px}
   .mode .i-grid,.clock .i-clock {display:none}
   .actions button {min-height:39px;font-size:.87rem}
-  .feedback {font-size:.8rem}
+  .feedback,.win-details {font-size:.8rem}
+  .win-title {font-size:1.12rem;gap:6px;min-height:29px}
+  .win-details summary {gap:5px}
+  .board-head .solved-time {font-size:.76rem;padding:0 5px}
   .counts {font-size:.8rem}
   .counts>span {gap:3px}
   .counts .piece {width:22px}
@@ -127,10 +150,12 @@
 }
 @media(orientation:landscape) and (max-width:555px) and (min-width:480px) {
   .bar .install .icon,.bar .how.circle{display:none}
-  .board-head h2 {font-size:1.1rem}
+  .board-head h2 {font-size:1rem}
+  .board-head .mode .i-down {display:none}
   .board-head .clock{font-size:.76rem;padding:0 5px}
   .board-head .mode {font-size:.75rem}
   .actions button{font-size:.78rem}
+  .victory .i-next {display:none}
   .counts .piece {width:19px}
   .counts>span{gap:1px}
   .tracker {padding:6px}

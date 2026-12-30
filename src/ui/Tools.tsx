@@ -94,7 +94,7 @@ function Settings({ play, install, updates }: Props) {
       {options.map(([key,label])=><Toggle key={key} label={label} checked={prefs[key]} change={on=>change({[key]:on})}/>)}
       <label className="toggle win-voice">
         <span><span id="win-voice-label">“You win!” voice</span>
-          <small id="win-voice-help">{prefs.sound ? 'Turn off for trumpets only.' : 'Muted while Win sound is off.'}</small>
+          <small id="win-voice-help">{prefs.sound ? 'Say “You win!” before the trumpets.' : 'Muted while Win sound is off.'}</small>
         </span>
         <input type="checkbox" role="switch" aria-labelledby="win-voice-label" aria-describedby="win-voice-help"
           checked={prefs.winVoice} onChange={e=>change({winVoice:e.target.checked})}/>
@@ -126,9 +126,8 @@ export function Tools({ play, install, updates }: Props) {
     if (install.installed && panel === 'install') close()
     if (panel === 'update') offered.current = true
     if (!updates.update || offered.current || !game || panel || !visible) return
-    // Never cover a running ranked attempt. The update remains accessible
-    // through Settings during the game.
-    if (game.ranked && !game.finished) return
+    // Keep ranked attempts and completed boards visible. Settings still offers the update.
+    if (game.ranked || game.finished) return
     offered.current = true
     open('update')
   }, [install.installed, updates.update, panel, game, visible, open, close])

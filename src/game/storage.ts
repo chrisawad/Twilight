@@ -36,10 +36,10 @@ export function preferences(): Preferences {
   const stored = read<Partial<Preferences>>('settings', {})
   const delay = stored.balanceDelayMs
   return {
-    balanceDelayMs: delay !== undefined && balanceDelays.includes(delay) ? delay : 500,
+    balanceDelayMs: delay !== undefined && balanceDelays.includes(delay) ? delay : 1000,
     side: stored.side === 'right' ? 'right' : 'left', conflicts: stored.conflicts !== false,
     highlight: stored.highlight === true, reverse: stored.reverse === true,
-    sound: stored.sound !== false, winVoice: stored.winVoice !== false,
+    sound: stored.sound !== false, winVoice: stored.winVoice === true,
     confetti: stored.confetti !== false, first: stored.first !== false,
     theme: stored.theme === 'dawn' ? 'dawn' : 'night',
   }

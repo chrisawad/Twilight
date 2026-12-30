@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { position, symbol, lines, SIZE, type Cell, type Conflict } from '../game/board'
 import type { Step } from '../game/deduce'
-import type { Game } from '../game/session'
+import { formatTime, type Game } from '../game/session'
 import { Icon, LinkMark, Piece } from './Art'
 
 interface Props {
@@ -72,7 +72,7 @@ export function Board({game, checked, onMove, issues, step, highlight, reverse}:
             (e.same ? 'matches ' : 'opposite of ') + position(i === e.a ? e.b : e.a).toLowerCase())
           const label = [position(i), cell ? symbol(cell) : 'empty', locked && 'given', ...linked, invalid.has(i) && 'conflict',
             step?.index === i && 'hint target'].filter(Boolean).join(', ')
-          const lit = highlight && focus !== null && (Math.floor(focus / SIZE) === r || focus % SIZE === c)
+          const lit = !finished && highlight && focus !== null && (Math.floor(focus / SIZE) === r || focus % SIZE === c)
           const style = ['cell', locked && 'given', lit && 'lit', invalid.has(i) && 'error',
             step?.source.includes(i) && 'source', step?.index === i && 'target'].filter(Boolean).join(' ')
           return <div role="gridcell" key={i} className="space">
@@ -99,6 +99,9 @@ export function Board({game, checked, onMove, issues, step, highlight, reverse}:
         </span>
       })}
     </div>
-    <span id="keyboard-help" className="sr">Use arrow keys to move. Space cycles a tile. S places a sun, M a moon, and Delete clears.</span>
+    <span id="keyboard-help" className="sr" role="status">
+      {finished ? 'Perfect balance! Solved in ' + formatTime(game.officialMs ?? game.elapsedMs,true) + '. Use arrow keys to review the board.'
+        : 'Use arrow keys to move. Space cycles a tile. S places a sun, M a moon, and Delete clears.'}
+    </span>
   </div>
 }

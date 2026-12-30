@@ -68,7 +68,8 @@ test('a ranked attempt keeps its ID, board and clock across a real Worker update
   assert.ok(await button(p,'Retry').isDisabled())
   await p.waitForFunction(()=>window.winAudio.horns.length===8)
   const sounds=await p.evaluate(()=>window.winAudio)
-  assert.equal(sounds.voices.length,1)
+  assert.equal(sounds.voices.length,0)
+  assert.equal(await dialog(p).count(),0)
   await p.waitForTimeout(1100)
   await p.context().setOffline(false)
   await p.getByText('Your ranked time is on the leaderboard.').waitFor()
@@ -78,7 +79,8 @@ test('a ranked attempt keeps its ID, board and clock across a real Worker update
   assert.ok(complete.officialMs > complete.elapsedMs + 800)
   assert.equal(starts,1)
   await p.waitForTimeout(350)
-  // Score verification updates the open results. It must not start the win again.
+  // Verification updates the in-place result without covering the board or celebrating twice.
+  assert.equal(await dialog(p).count(),0)
   assert.deepEqual(await p.evaluate(()=>window.winAudio.voices),sounds.voices)
   assert.deepEqual(await p.evaluate(()=>window.winAudio.horns),sounds.horns)
   await capture(p,'ranked-verified')

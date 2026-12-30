@@ -121,6 +121,7 @@ export function usePlay() {
   }
 
   function next() {
+    setCelebrate(false)
     if (replay !== null) { location.assign(location.pathname); return }
     if (!navigator.onLine) { void standard(!current.current?.ranked,'Offline · Playing Standard'); return }
     if (baseUrl && prefs.first) void ranked(true)
@@ -158,7 +159,7 @@ export function usePlay() {
     setStep(undefined)
     setMessage('')
     commit(result)
-    if (result.finished) { setCelebrate(true); setPanel('win') }
+    if (result.finished) setCelebrate(true)
   }
   function undoMove() {
     if (!current.current || checking) return
@@ -257,7 +258,7 @@ export function usePlay() {
   },[])
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (!panel && !checking && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if (!panel && !checking && !current.current?.finished && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         undoMove()
       }
