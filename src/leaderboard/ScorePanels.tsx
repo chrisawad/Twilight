@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { gameName } from '../brand'
 import { challengeLink } from '../shareLinks'
 import { standingsPageSize, type HistoryCursor, type HistoryEntry, type HistoryQuery, type Standings } from '@chrisawad/leaderboard'
 import { baseUrl, leaderboard } from './client'
@@ -153,7 +154,7 @@ function Scores({ play, target }: {play: Play; target: StandingTarget}) {
       {source !== 'history' && <button onClick={()=>play.open('history')}><Icon name="history"/>History</button>}
       {seed !== undefined && <a className="button" href={location.pathname + '?replay=' + seed} target="_blank" rel="noopener" aria-label="Replay board in a new tab"><Icon name="reset"/>Replay</a>}
       {source === 'win' ? <button className="primary" onClick={play.next}>Next puzzle<Icon name="next"/></button> :
-        <button className="primary" onClick={play.close}>{source === 'challenge' ? 'Play Glow Balance' : 'Back'}</button>}
+        <button className="primary" onClick={play.close}>{source === 'challenge' ? 'Play ' + gameName : 'Back'}</button>}
     </div>
   </Modal>
 }

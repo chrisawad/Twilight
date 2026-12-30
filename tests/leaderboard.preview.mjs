@@ -124,7 +124,7 @@ test('fresh queue → Standard opening → ranked solve, retries, history, repla
   await guest.goto(challengeURL)
   await at(guest,'Aria')
   assert.equal(await guest.locator('tbody .mine').count(),0)
-  await click(guest,'Play Glow Balance')
+  await click(guest,'Play Twilight')
   assert.equal(guest.url(),url)
   await idled(guest)
   assert.equal(await stored(guest,'active'),'standard')

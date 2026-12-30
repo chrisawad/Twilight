@@ -1,18 +1,20 @@
-# Glow Balance leaderboard
+# Twilight leaderboard
 
 The browser and Worker both consume the same [Queens leaderboard source revision](https://github.com/chrisawad/Queens/tree/82aec5c8240d3872f0d31de8b3ae8fd65a8d23a9/src/leaderboard). Both manifests and both lockfiles pin the GitHub subdirectory. Changing the package requires reviewing the new revision, updating both targets and rerunning the score and queue tests.
 
 ## Public game
 
-[Glow Balance](https://chrisawad.github.io/Glow-Balance/) uses its own Worker at `https://glow-balance-leaderboard.soft-fire-b77a.workers.dev`. The GitHub Pages workflow uses the repository variable `GLOW_BALANCE_LEADERBOARD_API` and publishes only `dist/client`. Its artifact test intercepts requests locally.
+[Twilight](https://chrisawad.github.io/Twilight/) uses its own Worker at `https://glow-balance-leaderboard.soft-fire-b77a.workers.dev`. The GitHub Pages workflow uses the repository variable `GLOW_BALANCE_LEADERBOARD_API` and publishes only `dist/client`. Its artifact test intercepts requests locally.
 
-To release Worker changes, use the project cf CLI in `leaderboard/` with the production `GLOW_BALANCE_D1_ID` for `glow-balance-scores` and `GLOW_BALANCE_GAME_ORIGINS=https://chrisawad.github.io,https://glowbalance.chrisawad.com`. Check the database identity and pending migrations, then check both bindings with `cf deploy --dry-run --no-provision` before `cf deploy --no-provision`. The Pages workflow does not deploy the Worker.
+To release Worker changes, use the project cf CLI in `leaderboard/` with the production `GLOW_BALANCE_D1_ID` for `glow-balance-scores` and `GLOW_BALANCE_GAME_ORIGINS=https://chrisawad.github.io,https://twilight.chrisawad.com`. Check the database identity and pending migrations, then check both bindings with `cf deploy --dry-run --no-provision` before `cf deploy --no-provision`. The Pages workflow does not deploy the Worker.
+
+The game keeps its existing browser namespace, Worker and D1 database across the Twilight rename. The Pages path determines the installation scope. The browser origin and storage keys identify local progress, settings and the leaderboard player.
 
 ## Local isolation
 
 The app talks to its own Worker through `/api/leaderboard`. nginx forwards the six protocol routes. The simulator runs `cf dev` in the internal container after the **local** D1 migration. The preview has no starter boards. Its Compose volume keeps the local scores between restarts. No sibling game, remote Worker, or production D1 binding is needed.
 
-| Item | Glow Balance value |
+| Item | Twilight value |
 | --- | --- |
 | Browser namespace | `glow-balance` |
 | Generator | Version 1, uint32 seeds |
@@ -38,7 +40,7 @@ The **cells** proof is a row-major array of 36 numbers. A sun is 1 and a moon is
 
 Public standings display names and times. The common client uses a browser-scoped identity from IndexedDB. The local D1 store keeps its digest, board identities, attempt times and accepted proofs. Clearing site data loses browser identity and personal history access. Browser identity, timing and validation cannot establish that a person solved the puzzle unaided.
 
-The top-bar **Share** button shares [Glow Balance](https://glowbalance.chrisawad.com/) on the public site. **Challenge** adds the leaderboard fragment for the selected board to the link and QR code. The redirect preserves that fragment and the dashboard launch marker. Local previews use their own address. A localhost URL works only on that computer. Open the preview using its Wi-Fi address before sharing with another device on the same network.
+The top-bar **Share** button shares [Twilight](https://twilight.chrisawad.com/) on the public site. **Challenge** adds the leaderboard fragment for the selected board to the link and QR code. The redirect preserves that fragment and the dashboard launch marker. Local previews use their own address. A localhost URL works only on that computer. Open the preview using its Wi-Fi address before sharing with another device on the same network.
 
 ## Running integration tests
 

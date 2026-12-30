@@ -1,3 +1,4 @@
+import { gameName } from './brand'
 import { usePlay } from './game/usePlay'
 import { Emblem, Icon, SkyArt } from './ui/Art'
 import { Guide } from './ui/Guide'
@@ -20,7 +21,7 @@ export function App() {
     <SkyArt/>
     <header className="top">
       <div className="bar">
-        <div className="brand"><Emblem/><h1><span>Glow</span> Balance</h1></div>
+        <div className="brand"><Emblem/><h1>{gameName}</h1></div>
         <nav aria-label="Game tools">
           {install.checked && !install.installed && <button className="install" onClick={() => open('install')}><Icon name="install"/>Install</button>}
           <button className="share" onClick={() => open('share')}><Icon name="share"/>Share</button>

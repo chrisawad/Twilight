@@ -1,6 +1,8 @@
-# Glow Balance
+# Twilight
 
-**[Play Glow Balance](https://glowbalance.chrisawad.com/)** · [Ultimate Games](https://games.chrisawad.com/)
+**[Play Twilight](https://twilight.chrisawad.com/)** · [Ultimate Games](https://games.chrisawad.com/)
+
+The [GitHub Pages address](https://chrisawad.github.io/Twilight/) also opens the game. If you installed the game under its previous name, open Twilight in the same browser profile to resume your progress and install the new shortcut.
 
 By default, the game waits one second after the last tap to show warnings and line glows. Choose Instant, 0.5 s, 1 s or 2 s under **Settings → Balance check delay**. Moves save immediately.
 
@@ -12,13 +14,13 @@ An original six-by-six sun and moon logic game for Ultimate Games. It uses React
 
 ## Play locally
 
-Run this command from the Glow Balance directory with Docker Desktop running.
+Run this command from the game repository root with Docker Desktop running.
 
 ```powershell
 docker compose up --build -d --wait app
 ```
 
-Open [Glow Balance on this PC](http://localhost:4192/). Compose builds the web app, applies the schema to a local D1 simulator, and starts the preview with the API on the same origin. Everything builds without a sibling checkout or remote Cloudflare resources. The first build needs network access to fetch pinned dependencies. To use a different host port, set `$env:GLOW_BALANCE_PORT` before starting Compose.
+Open [Twilight on this PC](http://localhost:4192/). Compose builds the web app, applies the schema to a local D1 simulator, and starts the preview with the API on the same origin. Everything builds without a sibling checkout or remote Cloudflare resources. The first build needs network access to fetch pinned dependencies. To use a different host port, set `$env:GLOW_BALANCE_PORT` before starting Compose.
 
 - The preview starts with an empty leaderboard. Finish a Standard board to make it available in another browser profile. The publisher will not be asked to rank their own board.
 - On Wi-Fi, open this PC’s current LAN address on port 4192. Each origin has its own browser identity, game saves and settings. For install and offline features, use localhost on the host machine or a secure HTTPS origin.
@@ -38,7 +40,7 @@ pnpm.cmd --dir leaderboard install --frozen-lockfile
 pnpm.cmd dev
 ```
 
-The development server runs single-player by default. The Docker preview is the place to test the leaderboard. `pnpm.cmd build` type-checks the app and writes the offline bundle to `dist/client`. The build generates a content revision, the cache list, and a scope-specific manifest ID. For a subdirectory build, set `VITE_BASE_PATH` to a path with both leading and trailing slashes, such as `/Glow-Balance/`.
+The development server runs single-player by default. The Docker preview is the place to test the leaderboard. `pnpm.cmd build` type-checks the app and writes the offline bundle to `dist/client`. The build generates a content revision, the cache list, and a scope-specific manifest ID. For a subdirectory build, set `VITE_BASE_PATH` to a path with both leading and trailing slashes, such as `/Twilight/`.
 
 `pnpm.cmd icons` renders the PWA icons from the same SVG symbols as the game. Set `CHROMIUM_PATH` to your Chrome or Chromium executable when it is outside the locations in the scripts. The two private reference screenshots are excluded from the Docker context, Git, the public folder, and the offline cache. Local captures go to `screenshots/preview`.
 

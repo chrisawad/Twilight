@@ -54,8 +54,13 @@ h1,h2,h3 { font-family:var(--heading);line-height:1.11;letter-spacing:-.018em;fo
 .brand,.bar nav,.board-head,.section-title,.counts,.lesson,.example,.choices,.modal-head,.feedback,.clock {display:flex;align-items:center}
 .brand {gap:10px;white-space:nowrap}
 .emblem {width:55px; height:auto;flex:none;filter:drop-shadow(0 0 9px #7c7bff66)}
-.brand h1 {font-size:2.2rem;letter-spacing:-.031em;font-weight:570 }
-.brand h1 span {color:var(--gold)}
+.brand h1 {font-size:2.2rem;letter-spacing:-.025em;font-weight:580;line-height:1.08;padding:.03em .055em .1em 0;color:var(--gold)}
+@supports (background-clip:text) {
+  .brand h1 {background:linear-gradient(100deg,#ffce65,#ffe294 24%,#fff1ef 46%,#c8d0ff 71%,#7de5ff 99%);background-clip:text;color:transparent}
+}
+@media(forced-colors:active) {
+  .brand h1 {background:none;color:CanvasText}
+}
 .bar nav {gap:10px}
 .bar button {background:#38376099; border-radius:15px; font-size:.99rem; min-height:42px;}
 .bar button.circle {width:42px; border-radius:50%; background:#33315882}
@@ -247,8 +252,7 @@ dialog h3 {font-size:1.25rem;color:#fff;margin-top:4px}
   .app::before{background-position:center bottom,44% bottom}
 }
 @media(max-width:470px) {
-  .brand h1{font-size:1.33rem;white-space:normal;line-height:.93;max-width:3.8em}
-  .brand h1 span{display:block}
+  .brand h1{font-size:clamp(1.02rem,5.84vw,1.58rem);letter-spacing:-.035em}
   .bar button{padding:0 8px;font-size:.82rem}
   .brand .emblem{width:37px}
   .actions button{font-size:.86rem}
@@ -261,7 +265,6 @@ dialog h3 {font-size:1.25rem;color:#fff;margin-top:4px}
   .bar nav{gap:3px}
   .brand .emblem{width:29px}
   .brand{gap:2px}
-  .brand h1{font-size:1.16rem}
   .bar button{padding:0 5px;gap:3px;font-size:.79rem}
   .bar button.circle{width:34px}
   .board-head h2{font-size:1.45rem}

@@ -22,6 +22,7 @@ COPY leaderboard/*.ts leaderboard/*.mjs leaderboard/tsconfig.json ./
 COPY leaderboard/migrations ./migrations
 COPY scripts/leaderboard-types.mjs /app/scripts/
 COPY src/game/board.ts src/game/deduce.ts src/game/generate.ts src/game/search.ts /app/src/game/
+COPY src/brand.ts /app/src/
 COPY src/leaderboard/rules.ts /app/src/leaderboard/
 ENV PATH="/app/leaderboard/node_modules/.bin:${PATH}"
 # Only the local simulator uses this UUID. The preview starts empty.

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { gameName } from '../brand'
 import { baseUrl, leaderboard, scoring } from './client'
 import type { usePlay } from '../game/usePlay'
 import type { Game } from '../game/session'
@@ -53,7 +54,7 @@ export function GameModes({ play }: { play: Play }) {
   const currentStandard = !game.ranked && !game.finished && !game.replay
   return <Modal title="Game modes" close={close} className="modes">
     {game.replay ? <>
-      <p>This is a practice replay. Your saved game is safe. Return to Glow Balance to resume it or choose a new game.</p>
+      <p>This is a practice replay. Your saved game is safe. Return to {gameName} to resume it or choose a new game.</p>
       <button className="primary full" onClick={play.next}>Return to game</button>
     </> : <>
       <button className="mode-option" onClick={()=>currentStandard ? close() : void play.standard()}>

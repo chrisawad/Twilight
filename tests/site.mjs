@@ -9,7 +9,7 @@ const types = {
   '.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png',
   '.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.webp':'image/webp','.wav':'audio/wav','.txt':'text/plain'
 }
-export const base = '/Glow-Balance/'
+export const base = '/Twilight/'
 export async function bundle(release, leaderboard = false) {
   const outDir = 'tests/results/' + release
   await build({base,logLevel:'silent',define:{'import.meta.env.VITE_LEADERBOARD_API':JSON.stringify(leaderboard ? '/api/leaderboard' : '')},

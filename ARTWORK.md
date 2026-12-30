@@ -1,4 +1,4 @@
-# Glow Balance artwork
+# Twilight artwork
 
 ## Win audio
 

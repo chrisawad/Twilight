@@ -5,6 +5,7 @@ import { balanceDelays, type Preferences } from '../game/storage'
 import type { usePlay } from '../game/usePlay'
 import { Icon, Piece } from './Art'
 import { Modal } from './Modal'
+import { gameName } from '../brand'
 import { gameLink } from '../shareLinks'
 
 type Play = ReturnType<typeof usePlay>
@@ -25,7 +26,8 @@ export function ShareLink({ url = gameLink, challenge = false }: { url?: string;
     }
   }
   async function share() {
-    try { await navigator.share({title:'Glow Balance',text:challenge ? 'See how your time compares on Glow Balance.' : 'Play Glow Balance with me.', url}) }
+    const text = challenge ? `See how your time compares on ${gameName}.` : `Play ${gameName} with me.`
+    try { await navigator.share({title:gameName, text, url}) }
     catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('Use Copy link to share instead.')
     }
@@ -49,7 +51,7 @@ function InstallSteps({ embedded }: { embedded: boolean }) {
     {appleMobile ? <p>In Safari, tap <b>Share</b> and choose <b>Add to Home Screen</b>. Turn on <b>Open as Web App</b> if offered, then tap <b>Add</b>.</p>
       : android ? <p>In Chrome, tap the <b>⋮ menu</b>, then <b>Install app</b> or <b>Add to Home screen</b>. Confirm the prompt.</p>
       : safari ? <p>In Safari, choose <b>File → Add to Dock</b>, then select <b>Add</b>.</p>
-      : <p>Open Glow Balance in Chrome or Edge. Use the <b>install icon</b> in the address bar or choose the install option in the browser menu.</p>}
+      : <p>Open {gameName} in Chrome or Edge. Use the <b>install icon</b> in the address bar or choose the install option in the browser menu.</p>}
     <details open={embedded}><summary>Copy the game link</summary><ShareLink/></details>
   </div>
 }
@@ -103,7 +105,7 @@ function Settings({ play, install, updates }: Props) {
     <div className="settings-links">
       <button onClick={()=>open('help')}><Icon name="book"/>How to play</button>
       <button onClick={()=>open('history')}><Icon name="trophy"/>Leaderboard history</button>
-      {install.checked && !install.installed && <button onClick={()=>open('install')}><Icon name="install"/>Install Glow Balance</button>}
+      {install.checked && !install.installed && <button onClick={()=>open('install')}><Icon name="install"/>Install {gameName}</button>}
       <button className={updates.update ? 'available' : ''} onClick={()=>updates.update ? open('update') : updates.checkForUpdates()}><Icon name="reset"/>{updates.update ? 'Update available' : 'Check for updates'}</button>
     </div>
     <p role="status" className="status">{updates.updateMessage}</p>
@@ -132,11 +134,11 @@ export function Tools({ play, install, updates }: Props) {
     open('update')
   }, [install.installed, updates.update, panel, game, visible, open, close])
   if (panel === 'settings') return <Settings play={play} install={install} updates={updates}/>
-  if (panel === 'share') return <Modal title="Share Glow Balance" close={close}>
+  if (panel === 'share') return <Modal title={'Share ' + gameName} close={close}>
     <p>Invite someone to play. This link opens the game without your progress or leaderboard details.</p>
     <ShareLink/>
   </Modal>
-  if (panel === 'install') return <Modal title="Install Glow Balance" close={close} busy={install.busy}>
+  if (panel === 'install') return <Modal title={'Install ' + gameName} close={close} busy={install.busy}>
     <div className="app-icon"><img src={import.meta.env.BASE_URL + 'icon-192.png'} width="72" height="72" alt=""/><p>Keep the game on your home screen and play Standard puzzles offline.</p></div>
     {(!install.canInstall || install.embedded) && <InstallSteps embedded={install.embedded}/>}
     {(install.canInstall || install.busy) && <button className="primary full" disabled={install.busy} onClick={()=>void install.request()}><Icon name="install"/>{install.busy ? 'Installing…' : 'Install app'}</button>}
@@ -145,7 +147,7 @@ export function Tools({ play, install, updates }: Props) {
   </Modal>
   if (panel === 'update') return <Modal title="Game update ready" close={close} busy={updates.applying}>
     <p>{!saved ? 'Your latest moves could not be saved. Updating could lose progress. Choose Later to keep playing.'
-      : 'A new version of Glow Balance is ready. Your board, timer and preferences will be here after the update.'}</p>
+      : `A new version of ${gameName} is ready. Your board, timer and preferences will be here after the update.`}</p>
     {game?.ranked && !game.finished && <p className="status">Your ranked clock keeps running while you update.</p>}
     <div className="choices">
       <button disabled={updates.applying} onClick={close}>Later</button>

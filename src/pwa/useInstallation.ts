@@ -36,12 +36,12 @@ function embeddedLaunch() {
   return appleMobile && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua) && nav.standalone !== true
 }
 
-function inBalanceWindow() {
+function inGameWindow() {
   return !embeddedLaunch() && (appDisplay.matches || nav.standalone === true)
 }
 
 export function useInstallation() {
-  const [installed, setInstalled] = useState(inBalanceWindow)
+  const [installed, setInstalled] = useState(inGameWindow)
   const [checked, setChecked] = useState(false)
   const [prompt, setPrompt] = useState<InstallEvent | null>(null)
   const [busy, setBusy] = useState(false)
@@ -65,7 +65,7 @@ export function useInstallation() {
     let helpTimer = window.setTimeout(allowHelp, installCheckGraceMs)
     async function check() {
       const current = ++revision.current
-      if (inBalanceWindow() || installedThisVisit.current) {
+      if (inGameWindow() || installedThisVisit.current) {
         setInstalled(true)
         setChecked(true)
         return
@@ -91,7 +91,7 @@ export function useInstallation() {
     }
     function capture(event: Event) {
       event.preventDefault()
-      if (inBalanceWindow()) return
+      if (inGameWindow()) return
       installedThisVisit.current = false
       setMessage('')
       setPrompt(event as InstallEvent)
@@ -101,7 +101,7 @@ export function useInstallation() {
     }
     function newVisit() {
       installedThisVisit.current = false
-      setInstalled(inBalanceWindow())
+      setInstalled(inGameWindow())
       setMessage('')
       setChecked(false)
       window.clearTimeout(helpTimer)

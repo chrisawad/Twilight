@@ -2,14 +2,15 @@
 @media(max-width:405px) {
   .bar{width:calc(100% - 16px)}
   .brand{gap:3px}
-  .brand h1{font-size:1.2rem}
   .brand .emblem{width:31px}
   .bar button{padding-inline:6px}
   .bar button.circle{width:36px;min-height:36px}
 }
+@media(max-width:365px) {
+  .brand h1{font-size:clamp(1rem,5.45vw,1.22rem)}
+}
 @media(max-width:358px) {
   .bar{gap:4px}
-  .brand h1{font-size:1.08rem}
   .brand .emblem{width:26px}
   .bar nav{gap:4px}
   .bar button{font-size:.76rem;padding-inline:6px}
@@ -22,8 +23,7 @@
 }
 @media(max-width:315px) {
   .bar {flex-direction:column;gap:7px;padding:7px 0}
-  .bar .brand h1{max-width:none;white-space:nowrap;font-size:1.3rem}
-  .bar .brand h1 span{display:inline}
+  .brand h1{font-size:1.3rem}
   .bar .install .icon{display:inline-block}
   .board-head{flex-wrap:wrap}
   .board-head .clock .i-clock{display:none}

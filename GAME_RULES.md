@@ -1,4 +1,4 @@
-# Glow Balance rules
+# Twilight rules
 
 Fill every space on a six-by-six board with a sun or a crescent moon. Only horizontal and vertical neighbors matter.
 
